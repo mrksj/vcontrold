@@ -59,6 +59,22 @@
 
 #endif
 
+#if defined (__OpenBSD__)
+#include <endian.h>
+#define __cpu_to_be64(x) htobe64(x)
+#define __cpu_to_le64(x) htole64(x)
+#define __cpu_to_be32(x) htobe32(x)
+#define __cpu_to_le32(x) htole32(x)
+#define __cpu_to_be16(x) htobe16(x)
+#define __cpu_to_le16(x) htole16(x)
+#define __be64_to_cpu(x) be64toh(x)
+#define __le64_to_cpu(x) le64toh(x)
+#define __be32_to_cpu(x) be32toh(x)
+#define __le32_to_cpu(x) le32toh(x)
+#define __be16_to_cpu(x) be16toh(x)
+#define __le16_to_cpu(x) le16toh(x)
+#endif
+
 int getCycleTime(char *recv, int len, char *result);
 int setCycleTime(char *string, char *sendBuf);
 short bytes2Enum(enumPtr ptr, char *bytes, char **text, short len);
@@ -205,7 +221,7 @@ int setSysTime(char *input, char *sendBuf)
     if (!*input) {
         t = th;
     } else {
-#ifdef _XOPEN_SOURCE
+#if defined(_XOPEN_SOURCE) || defined (__OpenBSD__)
         char *parseEnd = strptime(input, "%FT%T%z", &t_in);
         // If the string is fully parsed, parseEnd should be the terminating '0' character of the input string.
         if (!parseEnd || *parseEnd) {
@@ -221,7 +237,7 @@ int setSysTime(char *input, char *sendBuf)
         // It is probably not the best idea to use internal variables, but
         // there doesn't seem to be an efficient way to transform times
         // between timezones.
-#if defined(__CYGWIN__) || defined(__APPLE__)
+#if defined(__CYGWIN__) || defined(__APPLE__) || defined(__OpenBSD__)
         t_in.tm_sec += (th->tm_gmtoff - t_in.tm_gmtoff);
         t_in.tm_gmtoff = th->tm_gmtoff;
 #else

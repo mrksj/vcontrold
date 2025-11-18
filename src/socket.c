@@ -176,7 +176,11 @@ int openCliSocket(char *host, int port, int noTCPdelay)
 
     hints.ai_family   = PF_UNSPEC;
     hints.ai_socktype = SOCK_STREAM;
+#if defined(__OpenBSD__)
+    hints.ai_flags    = AI_NUMERICHOST;
+#else
     hints.ai_flags    = AI_ALL | AI_V4MAPPED;
+#endif
 
     snprintf(port_string, sizeof(port_string), "%d", port);
     n = getaddrinfo(host, port_string, &hints, &res);

@@ -43,7 +43,9 @@ add_custom_target(
 )
 include_directories(${CMAKE_BINARY_DIR})
 
-add_definitions(-D_XOPEN_SOURCE=700)
+if (NOT CMAKE_SYSTEM_NAME STREQUAL "OpenBSD")
+    add_definitions(-D_XOPEN_SOURCE=700)
+endif ()
 
 include_directories(
     ${LIBXML2_INCLUDE_DIR}

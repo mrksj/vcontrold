@@ -18,7 +18,7 @@
 
 #define MAX_RETRIES 10
 
-#if !defined(__APPLE__)
+#if !defined(__APPLE__) && !defined (__OpenBSD__)
 // on my mac this is a redefinition
 union semun {
     int val;
@@ -78,7 +78,11 @@ int initsem(key_t key, int nsems)
             }
         }
         if (! ready) {
+#if defined(__OpenBSD__)
+            errno = ETIMEDOUT;
+#else
             errno = ETIME;
+#endif
             return -1;
         }
     } else {
