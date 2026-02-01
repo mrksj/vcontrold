@@ -86,9 +86,9 @@ int opentty(char *device)
 
     newsb = oldsb;
 
-#ifdef NCC
+#ifdef NCCS
     // NCC is not always defined
-    for (s = 0; s < NCC; s++) {
+    for (s = 0; s < NCCS; s++) {
         newsb.c_cc[s] = 0;
     }
 #else
@@ -98,11 +98,16 @@ int opentty(char *device)
     newsb.c_iflag     = IGNBRK | IGNPAR;
     newsb.c_oflag     = 0;
     newsb.c_lflag     = 0; // removed ISIG for susp=control-z problem;
-    newsb.c_cflag     = (CLOCAL | B4800 | CS8 | CREAD | PARENB | CSTOPB);
+    newsb.c_cflag     = (CLOCAL | CS8 | CREAD | PARENB | CSTOPB);
     newsb.c_cc[VMIN]  = 1;
     newsb.c_cc[VTIME] = 0;
+    cfsetspeed(&newsb, B4800);
 
-    tcsetattr(fd, TCSADRAIN, &newsb);
+    logIT(LOG_INFO, "termios: iflag: 0x%08x, oflag: 0x%08x, lflag: 0x%08x, cflag: 0x%08x",
+        newsb.c_iflag, newsb.c_oflag, newsb.c_lflag, newsb.c_cflag);
+
+    if ((s = tcsetattr(fd, TCSADRAIN, &newsb)) == -1)
+	logIT(LOG_ERR, "opentty: tcsetattr");
 
     // DTR High for voltage supply
     int modemctl = 0;
