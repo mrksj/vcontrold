@@ -1280,6 +1280,8 @@ protocolPtr parseProtocol(xmlNodePtr cur)
 
 void removeComments(xmlNodePtr node)
 {
+    xmlNodePtr next_node;
+
     while (node) {
         //printf("type:%d name=%s\n",node->type, node->name);
         if (node->children) {
@@ -1289,13 +1291,13 @@ void removeComments(xmlNodePtr node)
         if (node->type == XML_COMMENT_NODE) {
             // if the node is a comment?
             //printf("found comment\n");
-            if (node->next) {
-                removeComments(node->next);
-            }
+            next_node = node->next;
             xmlUnlinkNode(node); // unlink
             xmlFreeNode(node);   // and free the node
+            node = next_node;
+        } else {
+            node = node->next;
         }
-        node = node->next;
     }
 }
 
