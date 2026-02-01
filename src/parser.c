@@ -562,7 +562,7 @@ int expand(commandPtr cPtr, protocolPtr pPtr)
             ePtr += ptr - sendPtr + 1;
         }
         sendPtr = ptr + 1;
-    } while (*sendPtr);
+    } while (*(sendPtr - 1));
 
     free(tmpPtr);
     logIT(LOG_INFO, "   after EXPAND:%s", eString);
@@ -644,7 +644,7 @@ compilePtr buildByteCode(commandPtr cPtr, unitPtr uPtr)
         }
 
         sendPtr += strlen(cmd) + 1;
-    } while (*sendPtr);
+    } while (*(sendPtr - 1));
 
     cPtr->cmpPtr = cmpStartPtr;
     return cmpStartPtr;
